@@ -1,0 +1,12 @@
+# Default-Deny Policy: blocks ALL ingress and egress in secops-prod
+# unless explicitly permitted by subsequent additive NetworkPolicies.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: secops-prod
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
