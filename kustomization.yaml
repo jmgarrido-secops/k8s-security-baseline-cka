@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - 01-pod-security-admission/namespace-restricted.yaml
+  - 03-rbac-least-privilege/serviceaccounts.yaml
+  - 03-rbac-least-privilege/roles-and-bindings.yaml
+  - 02-network-policies/00-default-deny-all.yaml
+  - 02-network-policies/01-allow-dns-egress.yaml
+  - 02-network-policies/02-allow-tier-traffic.yaml
+  - 01-pod-security-admission/hardened-deployment.yaml
