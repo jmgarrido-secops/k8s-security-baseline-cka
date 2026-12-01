@@ -1,0 +1,64 @@
+# 1. Scoped Namespaced Role for CI/CD Deployments
+# Explicitly excludes Secrets, Roles/RoleBindings, and wildcard verbs/resources.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ci-workload-deployer
+  namespace: secops-prod
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["services", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-ci-workload-deployer
+  namespace: secops-prod
+subjects:
+  - kind: ServiceAccount
+    name: ci-deployer
+    namespace: secops-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ci-workload-deployer
+---
+# 2. Cluster-Wide Read-Only SecOps Auditor ClusterRole
+# Grants visibility into posture & policies while explicitly EXCLUDING Secrets.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: secops-posture-auditor
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "nodes", "pods", "serviceaccounts", "services", "resourcequotas", "limitranges"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies", "ingresses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bind-secops-posture-auditor
+subjects:
+  - kind: ServiceAccount
+    name: secops-auditor
+    namespace: secops-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: secops-posture-auditor
